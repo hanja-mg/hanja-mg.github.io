@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>고사성어 4지 선다형 퀴즈 - 해석 (본문 외)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .card-container {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 720px;
+            padding: 32px 28px;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .header-row {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            border-bottom: 1px solid #f3f4f6;
+            padding-bottom: 14px;
+        }
+
+        .header-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #374151;
+        }
+
+        .status-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #6b7280;
+        }
+
+        .score-badge {
+            background-color: #eef2ff;
+            color: #4f46e5;
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        /* 상하 배치 메인 영역: 위쪽 한자 카드, 아래쪽 4지 선다 */
+        .quiz-main {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 18px;
+        }
+
+        /* 위쪽 한자 카드 */
+        .flashcard {
+            width: 100%;
+            min-height: 200px;
+            background: linear-gradient(135deg, #ffffff, #f9fafb);
+            border: 3px solid #4f46e5;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 28px 20px;
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.15);
+            user-select: none;
+            text-align: center;
+        }
+
+        .hanzi {
+            font-size: 76px;
+            font-weight: bold;
+            color: #111827;
+            line-height: 1.15;
+            letter-spacing: 6px;
+            word-break: keep-all;
+        }
+
+        .hanzi.short-chars {
+            font-size: 96px;
+            letter-spacing: 10px;
+        }
+
+        .hanzi.five-chars {
+            font-size: 62px;
+            letter-spacing: 4px;
+        }
+
+        .reading-hint {
+            margin-top: 14px;
+            font-size: 20px;
+            font-weight: 700;
+            color: #4f46e5;
+            min-height: 28px;
+            line-height: 1.4;
+        }
+
+        /* 아래쪽 4지 선다 보기 영역 */
+        .bottom-panel {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .option-btn {
+            width: 100%;
+            padding: 15px 18px;
+            font-size: 16px;
+            font-weight: 700;
+            color: #1f2937;
+            background-color: #f9fafb;
+            border: 2px solid #e5e7eb;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            -webkit-tap-highlight-color: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 14px;
+            text-align: left;
+            line-height: 1.4;
+            word-break: keep-all;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: #4f46e5;
+            background-color: #eef2ff;
+        }
+
+        .option-btn:active:not(:disabled) {
+            transform: scale(0.985);
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .option-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background-color: #e5e7eb;
+            color: #374151;
+            font-size: 14px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        /* 정답 / 오답 스타일 */
+        .option-btn.correct {
+            background-color: #d1fae5;
+            border-color: #10b981;
+            color: #065f46;
+        }
+
+        .option-btn.correct .option-num {
+            background-color: #10b981;
+            color: #ffffff;
+        }
+
+        .option-btn.wrong {
+            background-color: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
+        }
+
+        .option-btn.wrong .option-num {
+            background-color: #ef4444;
+            color: #ffffff;
+        }
+
+        .feedback-text {
+            font-size: 15px;
+            font-weight: 700;
+            min-height: 24px;
+            color: #6b7280;
+            text-align: center;
+            line-height: 1.4;
+            word-break: keep-all;
+        }
+
+        .feedback-text.correct {
+            color: #059669;
+        }
+
+        .feedback-text.wrong {
+            color: #dc2626;
+        }
+
+        /* 결과 화면 스타일 */
+        .result-box {
+            width: 100%;
+            padding: 36px 20px;
+            background: linear-gradient(135deg, #eef2ff, #f9fafb);
+            border: 2px solid #c7d2fe;
+            border-radius: 20px;
+            text-align: center;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .result-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: #1f2937;
+        }
+
+        .result-score {
+            font-size: 40px;
+            font-weight: 800;
+            color: #4f46e5;
+        }
+
+        .result-detail {
+            font-size: 16px;
+            color: #4b5563;
+            font-weight: 600;
+        }
+
+        /* 버튼 그룹 (한 줄 배치) */
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .btn-action {
+            flex: 1;
+            padding: 14px 10px;
+            font-size: 15px;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            white-space: nowrap;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform 0.1s ease;
+        }
+
+        .btn-action:active {
+            transform: scale(0.97);
+        }
+
+        .btn-prev {
+            background-color: #e5e7eb;
+            color: #374151;
+        }
+
+        .btn-next {
+            background-color: #4f46e5;
+            color: #ffffff;
+        }
+
+        .btn-shuffle {
+            background-color: #10b981;
+            color: #ffffff;
+        }
+
+        @media (max-width: 640px) {
+            .card-container {
+                padding: 24px 16px;
+            }
+            .flashcard {
+                min-height: 160px;
+                padding: 22px 16px;
+            }
+            .hanzi {
+                font-size: 56px;
+                letter-spacing: 4px;
+            }
+            .hanzi.short-chars {
+                font-size: 72px;
+                letter-spacing: 6px;
+            }
+            .hanzi.five-chars {
+                font-size: 46px;
+                letter-spacing: 2px;
+            }
+            .option-btn {
+                padding: 12px 14px;
+                font-size: 15px;
+            }
+            .btn-action {
+                padding: 13px 4px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card-container">
+        <div class="header-row">
+            <div class="header-title">고사성어 4지 선다형 퀴즈 - 해석 (본문 외)</div>
+            <div class="status-bar">
+                <span id="cardProgress">1 / 27</span>
+                <span class="score-badge" id="scoreDisplay">정답: 0 / 0</span>
+            </div>
+        </div>
+
+        <!-- 상하 배치 본문: 위쪽 한자, 아래쪽 4지 선다 -->
+        <div class="quiz-main" id="quizMain">
+            <!-- 위쪽: 한자 카드 -->
+            <div class="flashcard" id="flashcard">
+                <span class="hanzi" id="hanziText">九牛一毛</span>
+                <div class="reading-hint" id="readingHint"></div>
+            </div>
+
+            <!-- 아래쪽: 4지 선다 보기 -->
+            <div class="bottom-panel">
+                <div class="options-list" id="optionsList"></div>
+            </div>
+        </div>
+
+        <!-- 전체 문항 완료 결과 화면 -->
+        <div class="result-box" id="resultBox">
+            <div class="result-title">🎉 27개 성어 해석 학습 완료!</div>
+            <div class="result-score" id="finalScore">0 / 27</div>
+            <div class="result-detail" id="finalDetail">정답률 0%</div>
+        </div>
+
+        <div class="feedback-text" id="feedbackText">알맞은 성어의 해석(뜻풀이)을 선택하면 자동으로 다음 문항으로 넘어갑니다</div>
+
+        <!-- 실행 버튼 한 줄 나열 -->
+        <div class="btn-row">
+            <button type="button" class="btn-action btn-prev" id="btnPrev">◀ 이전</button>
+            <button type="button" class="btn-action btn-next" id="btnNext">다음 ▶</button>
+            <button type="button" class="btn-action btn-shuffle" id="btnShuffle">문제 섞기 🔀</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const hanziData = [
+                { char: '九牛一毛', mean: '구우일모', desc: '많은 소 가운데 털 하나 (매우 적은 분량)' },
+                { char: '七顚八起', mean: '칠전팔기', desc: '일곱 번 넘어지고 여덟 번 일어남 (실패를 거듭해도 굴하지 않음)' },
+                { char: '十年減壽', mean: '십년감수', desc: '몹시 놀라 수명이 십 년이나 줄어든 것 같음' },
+                { char: '百發百中', mean: '백발백중', desc: '백 번 쏘아 백 번 다 맞힘 (일이 어김없이 다 들어맞음)' },
+                { char: '千軍萬馬', mean: '천군만마', desc: '수많은 군사와 군마 (큰 위세나 막강한 힘)' },
+                { char: '白眉', mean: '백미', desc: '흰 눈썹 (여럿 가운데 가장 뛰어난 사람이나 물건)' },
+                { char: '登龍門', mean: '등용문', desc: '잉어가 용문을 오름 (입신출세의 관문)' },
+                { char: '一日如三秋', mean: '일일여삼추', desc: '하루가 삼 년 같음 (몹시 애타게 기다림)' },
+                { char: '日新又日新', mean: '일신우일신', desc: '날마다 새롭게 하고 또 날마다 새롭게 함' },
+                { char: '改過遷善', mean: '개과천선', desc: '지난날의 잘못을 고치고 착하게 됨' },
+                { char: '自强不息', mean: '자강불식', desc: '스스로 힘쓰고 쉬지 않음' },
+                { char: '咸興差使', mean: '함흥차사', desc: '심부름 간 사람이 소식이 없거나 매우 늦게 옴' },
+                { char: '見金如石', mean: '견금여석', desc: '황금 보기를 돌같이 함 (재물에 욕심이 없음)' },
+                { char: '三日天下', mean: '삼일천하', desc: '권세를 잡은 지 사흘 만에 무너짐 (권력이 매우 짧음)' },
+                { char: '弘益人間', mean: '홍익인간', desc: '널리 인간 세상을 이롭게 함' },
+                { char: '烏合之卒', mean: '오합지졸', desc: '까마귀가 모인 것 같은 무리 (규율 없이 어수선하게 모인 무리)' },
+                { char: '群鷄一鶴', mean: '군계일학', desc: '닭의 무리 속의 한 마리 학 (평범한 사람 가운데 뛰어난 인물)' },
+                { char: '馬耳東風', mean: '마이동풍', desc: '말의 귀에 동풍 (남의 말을 귀담아듣지 않고 흘려버림)' },
+                { char: '羊頭狗肉', mean: '양두구육', desc: '양 머리를 걸어 놓고 개고기를 팜 (겉은 그럴듯하나 속은 보잘것없음)' },
+                { char: '三顧草廬', mean: '삼고초려', desc: '초가집을 세 번 찾아감 (인재를 맞아들이기 위해 정성을 다함)' },
+                { char: '緣木求魚', mean: '연목구어', desc: '나무에 올라가 물고기를 구함 (불가능한 일을 억지로 하려 함)' },
+                { char: '鳥足之血', mean: '조족지혈', desc: '새의 발의 피 (분량이 매우 적음)' },
+                { char: '談虎虎至', mean: '담호호지', desc: '호랑이 이야기를 하면 호랑이가 옴 (남의 말을 하면 그 사람이 나타남)' },
+                { char: '燈下不明', mean: '등하불명', desc: '등잔 밑이 어둡다 (가까이 있는 일을 오히려 잘 모름)' },
+                { char: '目不識丁', mean: '목불식정', desc: '눈으로 고무래 정(丁) 자도 알지 못함 (글자를 전혀 모르는 까막눈)' },
+                { char: '烏飛梨落', mean: '오비이락', desc: '까마귀 날자 배 떨어진다 (아무 관계없이 한 일이 공교롭게 때가 같아 의심을 받음)' },
+                { char: '牛耳讀經', mean: '우이독경', desc: '소 귀에 경 읽기 (아무리 가르쳐 주어도 알아듣지 못함)' }
+            ];
+
+            let cards = [];
+            let currentIndex = 0;
+            let solvedCount = 0;
+            let correctCount = 0;
+            let autoNextTimer = null;
+            let isFinished = false;
+
+            const quizMainEl = document.getElementById('quizMain');
+            const resultBoxEl = document.getElementById('resultBox');
+            const hanziTextEl = document.getElementById('hanziText');
+            const readingHintEl = document.getElementById('readingHint');
+            const optionsListEl = document.getElementById('optionsList');
+            const feedbackTextEl = document.getElementById('feedbackText');
+            const cardProgressEl = document.getElementById('cardProgress');
+            const scoreDisplayEl = document.getElementById('scoreDisplay');
+            const finalScoreEl = document.getElementById('finalScore');
+            const finalDetailEl = document.getElementById('finalDetail');
+
+            function shuffleArray(arr) {
+                const copy = arr.slice();
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                return copy;
+            }
+
+            // 문항에 제시된 27개 성어의 해석(desc)에서만 오답 3개를 무작위로 선택
+            function buildOptions(item) {
+                const otherDescs = shuffleArray(
+                    hanziData
+                        .filter(d => d.desc !== item.desc)
+                        .map(d => d.desc)
+                );
+                const pool = [item.desc].concat(otherDescs.slice(0, 3));
+                return shuffleArray(pool);
+            }
+
+            function clearAutoNext() {
+                if (autoNextTimer) {
+                    clearTimeout(autoNextTimer);
+                    autoNextTimer = null;
+                }
+            }
+
+            function initQuiz(doShuffle) {
+                clearAutoNext();
+                const base = doShuffle ? shuffleArray(hanziData) : hanziData.slice();
+                cards = base.map(item => ({
+                    char: item.char,
+                    mean: item.mean,
+                    desc: item.desc,
+                    options: buildOptions(item),
+                    selected: null
+                }));
+                currentIndex = 0;
+                solvedCount = 0;
+                correctCount = 0;
+                isFinished = false;
+                renderCard();
+            }
+
+            function updateScore() {
+                scoreDisplayEl.textContent = '정답: ' + correctCount + ' / ' + solvedCount;
+            }
+
+            function showResultScreen() {
+                isFinished = true;
+                quizMainEl.style.display = 'none';
+                resultBoxEl.style.display = 'flex';
+                cardProgressEl.textContent = '완료';
+                updateScore();
+
+                const percent = Math.round((correctCount / cards.length) * 100);
+                finalScoreEl.textContent = correctCount + ' / ' + cards.length;
+                finalDetailEl.textContent = '정답률 ' + percent + '% ("문제 섞기" 또는 "◀ 이전" 버튼으로 다시 확인 가능)';
+
+                feedbackTextEl.textContent = '수고하셨습니다! "문제 섞기"를 누르면 처음부터 다시 풀 수 있습니다.';
+                feedbackTextEl.className = 'feedback-text correct';
+            }
+
+            function renderCard() {
+                if (isFinished) {
+                    showResultScreen();
+                    return;
+                }
+
+                quizMainEl.style.display = 'flex';
+                resultBoxEl.style.display = 'none';
+
+                const current = cards[currentIndex];
+                hanziTextEl.textContent = current.char;
+                hanziTextEl.className = 'hanzi';
+                if (current.char.length <= 3) {
+                    hanziTextEl.classList.add('short-chars');
+                } else if (current.char.length >= 5) {
+                    hanziTextEl.classList.add('five-chars');
+                }
+
+                cardProgressEl.textContent = (currentIndex + 1) + ' / ' + cards.length;
+                updateScore();
+                optionsListEl.innerHTML = '';
+
+                if (current.selected !== null) {
+                    readingHintEl.textContent = '[' + current.mean + ']';
+                    if (current.selected === current.desc) {
+                        feedbackTextEl.textContent = '정답입니다! (' + current.char + ' · ' + current.mean + ')';
+                        feedbackTextEl.className = 'feedback-text correct';
+                    } else {
+                        feedbackTextEl.textContent = '오답입니다! 정답은 "' + current.desc + '"입니다.';
+                        feedbackTextEl.className = 'feedback-text wrong';
+                    }
+                } else {
+                    readingHintEl.textContent = '';
+                    feedbackTextEl.textContent = '알맞은 성어의 해석(뜻풀이)을 선택하세요 (숫자키 1~4 가능)';
+                    feedbackTextEl.className = 'feedback-text';
+                }
+
+                current.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'option-btn';
+
+                    const numSpan = document.createElement('span');
+                    numSpan.className = 'option-num';
+                    numSpan.textContent = (idx + 1);
+
+                    const textSpan = document.createElement('span');
+                    textSpan.textContent = opt;
+
+                    btn.appendChild(numSpan);
+                    btn.appendChild(textSpan);
+
+                    if (current.selected !== null) {
+                        btn.disabled = true;
+                        if (opt === current.desc) {
+                            btn.classList.add('correct');
+                        } else if (opt === current.selected) {
+                            btn.classList.add('wrong');
+                        }
+                    } else {
+                        btn.addEventListener('click', function() {
+                            selectOption(opt);
+                        });
+                    }
+
+                    optionsListEl.appendChild(btn);
+                });
+            }
+
+            function selectOption(choice) {
+                const current = cards[currentIndex];
+                if (current.selected !== null || isFinished) return;
+
+                current.selected = choice;
+                solvedCount++;
+                if (choice === current.desc) {
+                    correctCount++;
+                }
+                renderCard();
+
+                // 정답/오답 여부와 관계없이 1.1초 후 자동으로 다음 문항 이동
+                clearAutoNext();
+                autoNextTimer = setTimeout(function() {
+                    autoNextTimer = null;
+                    if (currentIndex < cards.length - 1) {
+                        currentIndex++;
+                        renderCard();
+                    } else {
+                        showResultScreen();
+                    }
+                }, 1100);
+            }
+
+            function nextCard() {
+                clearAutoNext();
+                if (isFinished) {
+                    isFinished = false;
+                    currentIndex = 0;
+                } else if (currentIndex < cards.length - 1) {
+                    currentIndex++;
+                } else {
+                    showResultScreen();
+                    return;
+                }
+                renderCard();
+            }
+
+            function prevCard() {
+                clearAutoNext();
+                if (isFinished) {
+                    isFinished = false;
+                    currentIndex = cards.length - 1;
+                } else {
+                    currentIndex = (currentIndex - 1 + cards.length) % cards.length;
+                }
+                renderCard();
+            }
+
+            document.getElementById('btnPrev').addEventListener('click', prevCard);
+            document.getElementById('btnNext').addEventListener('click', nextCard);
+            document.getElementById('btnShuffle').addEventListener('click', function() {
+                initQuiz(true);
+            });
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    nextCard();
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    prevCard();
+                } else if (['1', '2', '3', '4'].indexOf(e.key) !== -1) {
+                    const idx = parseInt(e.key, 10) - 1;
+                    const current = cards[currentIndex];
+                    if (!isFinished && current && current.selected === null && current.options[idx]) {
+                        selectOption(current.options[idx]);
+                    }
+                }
+            });
+
+            initQuiz(true);
+        })();
+    </script>
+</body>
+</html>
